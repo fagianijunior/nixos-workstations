@@ -9,7 +9,7 @@
     # Run as a per-user systemd service (starts on login, lives in systray)
     userService = {
       enable = true;
-      window = "only"; # no tray icon — open window or run headless
+      window = "hide";
       batteryIcons = "symbolic"; # consistent with system icon theme
     };
   };
