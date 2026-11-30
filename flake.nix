@@ -17,6 +17,7 @@
       system = "x86_64-linux";
       overlays = [
         (import ./overlays/kiro.nix)
+        (import ./overlays/kiro-cli.nix)
         (import ./overlays/clickup.nix)
         (import ./overlays/mcp-server-taskwarrior.nix)
         (import ./overlays/aidlc.nix)
