@@ -235,8 +235,16 @@ ColumnLayout {
                     wrapMode: Text.WordWrap
                     elide: Text.ElideRight
                     maximumLineCount: 4
+                    verticalAlignment: Text.AlignTop
                     Layout.fillWidth: true
                     Layout.maximumWidth: parent.width
+                    // Altura fixa equivalente a 4 linhas
+                    Layout.preferredHeight: Math.ceil(bodyMetrics.lineSpacing * 4)
+
+                    FontMetrics {
+                        id: bodyMetrics
+                        font: bodyText.font
+                    }
                     visible: text !== ""
 
                     MouseArea {
