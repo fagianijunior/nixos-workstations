@@ -35,5 +35,6 @@
     retroarch-assets
     steam-rom-manager
     mudlet
+    heroic
   ];
 }
