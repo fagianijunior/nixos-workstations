@@ -97,7 +97,7 @@ let
           "n8n-mcp"
         ];
         env = {
-          N8N_HOST = "http://localhost:5678";
+          N8N_API_URL = "https://n8n.fagiani.com.br";
           N8N_API_KEY = "YOUR_N8N_API_KEY";
         };
       };
