@@ -28,7 +28,9 @@ intervalo ativo ja foi fechado (timew stop) quando este hook le o timew.
 
 Configuracao (variaveis de ambiente, todas opcionais):
   CLICKUP_TIMELOG_WEBHOOK  URL do webhook do n8n
-                           (default: http://localhost:5678/webhook/clickup-timelog)
+                           (default: https://n8n.fagiani.com.br/webhook/clickup-timelog)
+  CLICKUP_SYNC_TOKEN_FILE  arquivo com o token do Header Auth do webhook
+                           (default: ~/.config/n8n-webhook/token; cabecalho X-Webhook-Token)
 """
 import json
 import os
@@ -39,7 +41,10 @@ from datetime import datetime, timezone
 
 WEBHOOK_URL = os.environ.get(
     "CLICKUP_TIMELOG_WEBHOOK",
-    "http://localhost:5678/webhook/clickup-timelog",
+    "https://n8n.fagiani.com.br/webhook/clickup-timelog",
+)
+TOKEN_FILE = os.path.expanduser(
+    os.environ.get("CLICKUP_SYNC_TOKEN_FILE", "~/.config/n8n-webhook/token")
 )
 TIMEOUT_S = 5
 # Intervalos menores que isso (ms) sao ignorados (start/stop acidental).
@@ -48,6 +53,15 @@ MIN_DURATION_MS = 1000
 ZAMMAD_PREFIX = "Ticket#"
 
 
+def headers():
+    # User-Agent proprio: a Cloudflare costuma bloquear o padrao "Python-urllib".
+    h = {"Content-Type": "application/json", "User-Agent": "taskwarrior-hook/1.0"}
+    try:
+        with open(TOKEN_FILE) as fh:
+            h["X-Webhook-Token"] = fh.read().strip()
+    except OSError:
+        pass  # sem token: o n8n responde 403 e o aviso aparece no stderr
+    return h
 def warn(msg):
     print(f"[clickup-timelog] {msg}", file=sys.stderr)
 
@@ -163,7 +177,7 @@ def main():
     req = urllib.request.Request(
         WEBHOOK_URL,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers=headers(),
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:

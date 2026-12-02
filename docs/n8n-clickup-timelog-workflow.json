@@ -5,7 +5,8 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "clickup-timelog",
-        "options": {}
+        "options": {},
+        "authentication": "headerAuth"
       },
       "id": "fe23ed24-306c-444c-9d3d-f35b01fbf9e6",
       "name": "Webhook: evento da task",
@@ -16,7 +17,13 @@
         272
       ],
       "webhookId": "clickup-timelog",
-      "notes": "Chamado pelo hook ~/.local/share/task/hooks/on-modify.timewarrior-clickup (home/taskwarrior) a cada start, stop, bloqueio ou conclusao de uma task com clickup_id.\n\nCorpo: { event: start|stop|blocked|done, clickupId, uuid, description, intervals: [{ start (ms), duration (ms) }] }. 'intervals' so vem preenchido em done.\n\nURL de producao: http://localhost:5678/webhook/clickup-timelog (so responde com o workflow ATIVO; /webhook-test/ so vale enquanto voce clica em 'Listen for test event'). Se o n8n nao rodar na mesma maquina do task, defina CLICKUP_TIMELOG_WEBHOOK no ambiente do usuario."
+      "notes": "Chamado pelo hook ~/.local/share/task/hooks/on-modify.timewarrior-clickup (home/taskwarrior) a cada start, stop, bloqueio ou conclusao de uma task com clickup_id.\n\nCorpo: { event: start|stop|blocked|done, clickupId, uuid, description, intervals: [{ start (ms), duration (ms) }] }. 'intervals' so vem preenchido em done.\n\nURL de producao: https://n8n.fagiani.com.br/webhook/clickup-timelog (exige o cabecalho X-Webhook-Token, Header Auth; o hook le o token de ~/.config/n8n-webhook/token) (so responde com o workflow ATIVO; /webhook-test/ so vale enquanto voce clica em 'Listen for test event'). Se o n8n nao rodar na mesma maquina do task, defina CLICKUP_TIMELOG_WEBHOOK no ambiente do usuario.",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "u9j4M9NggBRBQCDn",
+          "name": "Header Auth account"
+        }
+      }
     },
     {
       "parameters": {
@@ -35,7 +42,7 @@
       ],
       "credentials": {
         "clickUpApi": {
-          "id": "6Wlr0VlkHHKuzqD6",
+          "id": "iy52UME1VAt471jr",
           "name": "ClickUp account"
         }
       },
@@ -76,7 +83,7 @@
       ],
       "credentials": {
         "clickUpApi": {
-          "id": "6Wlr0VlkHHKuzqD6",
+          "id": "iy52UME1VAt471jr",
           "name": "ClickUp account"
         }
       },
@@ -120,7 +127,7 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
