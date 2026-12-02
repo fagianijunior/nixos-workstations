@@ -4,19 +4,26 @@
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "clickup-sync",
-        "options": {}
+        "path": "f96fe495-3ebd-443d-a772-a2c10ca862ca",
+        "options": {},
+        "authentication": "headerAuth"
       },
-      "id": "id-wh",
+      "id": "bb21c83c-5c72-42e8-ae24-97bd41845268",
       "name": "Webhook: evento da task",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
-        0
+        160
       ],
-      "webhookId": "clickup-sync",
-      "notes": "Chamado pelos hooks do TaskWarrior on-exit.clickup-create (event=create: uuid, description, client, priority, due) e on-modify.clickup-update (event=update: clickupId, changed[], description, priority, due; event=comment: clickupId, annotations[{entry ms, description}]). URL: http://localhost:5678/webhook/clickup-sync (so com o workflow ATIVO)."
+      "webhookId": "f96fe495-3ebd-443d-a772-a2c10ca862ca",
+      "notes": "Chamado pelos hooks do TaskWarrior on-exit.clickup-create (event=create: uuid, description, client, priority, due) e on-modify.clickup-update (event=update: clickupId, changed[], description, priority, due; event=comment: clickupId, annotations[{entry ms, description}]). URL: https://n8n.fagiani.com.br/webhook/f96fe495-3ebd-443d-a772-a2c10ca862ca (so com o workflow ATIVO). Exige o cabecalho X-Webhook-Token (Header Auth); os hooks leem o token de ~/.config/n8n-webhook/token.",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "u9j4M9NggBRBQCDn",
+          "name": "Header Auth account"
+        }
+      }
     },
     {
       "parameters": {
@@ -26,6 +33,7 @@
               "conditions": {
                 "options": {
                   "caseSensitive": true,
+                  "leftValue": "",
                   "typeValidation": "strict",
                   "version": 2
                 },
@@ -48,6 +56,7 @@
               "conditions": {
                 "options": {
                   "caseSensitive": true,
+                  "leftValue": "",
                   "typeValidation": "strict",
                   "version": 2
                 },
@@ -70,6 +79,7 @@
               "conditions": {
                 "options": {
                   "caseSensitive": true,
+                  "leftValue": "",
                   "typeValidation": "strict",
                   "version": 2
                 },
@@ -92,13 +102,13 @@
         },
         "options": {}
       },
-      "id": "id-sw",
+      "id": "035fa866-5f87-4d5a-a5b4-2cb2d27ee5a1",
       "name": "Evento",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        220,
-        0
+        224,
+        160
       ],
       "notes": "create -> acha a List e cria o card; update -> PUT no card existente."
     },
@@ -109,17 +119,17 @@
         "nodeCredentialType": "clickUpApi",
         "options": {}
       },
-      "id": "id-ClickUp: spaces",
+      "id": "d155671e-af5d-494a-8487-752c0783ea71",
       "name": "ClickUp: spaces",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        460,
-        -160
+        464,
+        0
       ],
       "credentials": {
         "clickUpApi": {
-          "id": "6Wlr0VlkHHKuzqD6",
+          "id": "iy52UME1VAt471jr",
           "name": "ClickUp account"
         }
       },
@@ -130,13 +140,13 @@
         "fieldToSplitOut": "spaces",
         "options": {}
       },
-      "id": "id-sp",
+      "id": "e55f3f39-1513-4c93-9045-94c859258f32",
       "name": "Separar spaces",
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        680,
-        -160
+        688,
+        0
       ]
     },
     {
@@ -146,17 +156,17 @@
         "nodeCredentialType": "clickUpApi",
         "options": {}
       },
-      "id": "id-ClickUp: listas sem pasta",
+      "id": "eee704f9-5c14-46db-972f-c24ec66289e8",
       "name": "ClickUp: listas sem pasta",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        900,
-        -160
+        896,
+        0
       ],
       "credentials": {
         "clickUpApi": {
-          "id": "6Wlr0VlkHHKuzqD6",
+          "id": "iy52UME1VAt471jr",
           "name": "ClickUp account"
         }
       },
@@ -169,17 +179,17 @@
         "nodeCredentialType": "clickUpApi",
         "options": {}
       },
-      "id": "id-ClickUp: pastas",
+      "id": "7ac9478b-11f8-4d72-99c0-77640b53fc41",
       "name": "ClickUp: pastas",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         1120,
-        -160
+        0
       ],
       "credentials": {
         "clickUpApi": {
-          "id": "6Wlr0VlkHHKuzqD6",
+          "id": "iy52UME1VAt471jr",
           "name": "ClickUp account"
         }
       },
@@ -187,40 +197,40 @@
     },
     {
       "parameters": {
-        "jsCode": "// Acha a List do cliente pelo nome (sem diferenciar maiusculas/minusculas).\nconst ev = $('Webhook: evento da task').first().json.body;\nconst want = String(ev.client || '').trim().toLowerCase();\n\nconst lists = [];\nfor (const it of $('ClickUp: listas sem pasta').all()) {\n  for (const l of it.json.lists || []) lists.push({ id: l.id, name: l.name, where: 'space ' + (l.space?.name || '') });\n}\nfor (const it of $input.all()) {\n  for (const f of it.json.folders || []) {\n    for (const l of f.lists || []) lists.push({ id: l.id, name: l.name, where: f.name });\n  }\n}\n\nconst hits = lists.filter((l) => String(l.name).trim().toLowerCase() === want);\nif (hits.length === 0) throw new Error(`Nenhuma List do ClickUp chamada \"${ev.client}\" (task ${ev.uuid})`);\nif (hits.length > 1) throw new Error(`List \"${ev.client}\" ambigua: ` + hits.map((h) => `${h.id} (${h.where})`).join(', '));\n\n// TaskWarrior: prioridade H/M/L; ClickUp: 1 urgente, 2 alta, 3 normal, 4 baixa\nconst PRIO = { H: 2, M: 3, L: 4 };\n// due do TaskWarrior: 20260506T120000Z (UTC) -> ms\nconst dueMs = (s) => {\n  const m = /^(\\d{4})(\\d{2})(\\d{2})T(\\d{2})(\\d{2})(\\d{2})Z$/.exec(s || '');\n  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : undefined;\n};\nconst body = { name: ev.description, assignees: [158519491] };\nif (PRIO[ev.priority]) body.priority = PRIO[ev.priority];\nif (dueMs(ev.due)) { body.due_date = dueMs(ev.due); body.due_date_time = true; }\n\nreturn [{ json: { listId: hits[0].id, uuid: ev.uuid, body } }];\n"
+        "jsCode": "// Acha a List do cliente pelo nome (sem diferenciar maiusculas/minusculas).\nconst ev = $('Webhook: evento da task').first().json.body;\n// uuid vai para um comando de shell na nobita (SSH): so aceita formato UUID.\nif (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(ev.uuid || ''))) throw new Error('uuid invalido no webhook');\nconst want = String(ev.client || '').trim().toLowerCase();\n\nconst lists = [];\nfor (const it of $('ClickUp: listas sem pasta').all()) {\n  for (const l of it.json.lists || []) lists.push({ id: l.id, name: l.name, where: 'space ' + (l.space?.name || '') });\n}\nfor (const it of $input.all()) {\n  for (const f of it.json.folders || []) {\n    for (const l of f.lists || []) lists.push({ id: l.id, name: l.name, where: f.name });\n  }\n}\n\nconst hits = lists.filter((l) => String(l.name).trim().toLowerCase() === want);\nif (hits.length === 0) throw new Error(`Nenhuma List do ClickUp chamada \"${ev.client}\" (task ${ev.uuid})`);\nif (hits.length > 1) throw new Error(`List \"${ev.client}\" ambigua: ` + hits.map((h) => `${h.id} (${h.where})`).join(', '));\n\n// TaskWarrior: prioridade H/M/L; ClickUp: 1 urgente, 2 alta, 3 normal, 4 baixa\nconst PRIO = { H: 2, M: 3, L: 4 };\n// due do TaskWarrior: 20260506T120000Z (UTC) -> ms\nconst dueMs = (s) => {\n  const m = /^(\\d{4})(\\d{2})(\\d{2})T(\\d{2})(\\d{2})(\\d{2})Z$/.exec(s || '');\n  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : undefined;\n};\nconst body = { name: ev.description, assignees: [158519491] };\nif (PRIO[ev.priority]) body.priority = PRIO[ev.priority];\nif (dueMs(ev.due)) { body.due_date = dueMs(ev.due); body.due_date_time = true; }\n\nreturn [{ json: { listId: hits[0].id, uuid: ev.uuid, body } }];\n"
       },
-      "id": "id-find",
+      "id": "33df9b43-fff5-4a8f-a24e-47c1bad5899d",
       "name": "Achar List",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1340,
-        -160
+        1344,
+        0
       ],
       "notes": "Why Code: junta Lists sem pasta e de pastas de todos os spaces e filtra pelo nome do client (case-insensitive). Erro se nao achar ou se houver mais de uma com o mesmo nome. Monta o corpo do card (nome, prioridade, prazo, assignee)."
     },
     {
       "parameters": {
+        "method": "POST",
         "url": "=https://api.clickup.com/api/v2/list/{{ $json.listId }}/task",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "clickUpApi",
-        "options": {},
-        "method": "POST",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.body) }}"
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
       },
-      "id": "id-ClickUp: criar card",
+      "id": "7310ca85-94b9-4bef-a42b-b566356443ad",
       "name": "ClickUp: criar card",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1560,
-        -160
+        1568,
+        0
       ],
       "credentials": {
         "clickUpApi": {
-          "id": "6Wlr0VlkHHKuzqD6",
+          "id": "iy52UME1VAt471jr",
           "name": "ClickUp account"
         }
       },
@@ -228,15 +238,15 @@
     },
     {
       "parameters": {
-        "jsCode": "// Grava o clickup_id na task. Com os hooks ligados, o on-modify.clickup-update ve\n// o id surgir e envia como comentario as annotations criadas nesse intervalo.\n// O shell do SSH na nobita e FISH, entao o script bash vai em base64.\nconst card = $input.first().json;\nconst { uuid } = $('Achar List').first().json;\nif (!card.id) throw new Error('ClickUp nao devolveu o id do card');\nconst script = `sleep 2\\ntask rc.confirmation=no rc.verbose=nothing ${uuid} modify clickup_id:${card.id}\\n`;\nconst b64 = Buffer.from(script).toString('base64');\nreturn [{ json: { sshCommand: `printf %s '${b64}' | base64 -d | bash` } }];\n"
+        "jsCode": "// Grava o clickup_id na task. Com os hooks ligados, o on-modify.clickup-update ve\n// o id surgir e envia como comentario as annotations criadas nesse intervalo.\n// O shell do SSH na nobita e FISH, entao o script bash vai em base64.\nconst card = $input.first().json;\nconst { uuid } = $('Achar List').first().json;\nif (!card.id) throw new Error('ClickUp nao devolveu o id do card');\nif (!/^[A-Za-z0-9]+$/.test(String(card.id))) throw new Error('id do card invalido');\nconst script = `sleep 2\\ntask rc.confirmation=no rc.verbose=nothing ${uuid} modify clickup_id:${card.id}\\n`;\nconst b64 = Buffer.from(script).toString('base64');\nreturn [{ json: { sshCommand: `printf %s '${b64}' | base64 -d | bash` } }];\n"
       },
-      "id": "id-cmd",
+      "id": "c5b3fffa-9f2a-4721-b80e-d5fde503b4d1",
       "name": "Montar comando task",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1780,
-        -160
+        1776,
+        0
       ],
       "notes": "Why Code: monta o comando base64 (shell fish) que grava o clickup_id na task."
     },
@@ -246,72 +256,72 @@
         "command": "={{ $json.sshCommand }}",
         "cwd": "/home/terabytes"
       },
-      "id": "id-ssh",
+      "id": "994c688b-ed28-4ba7-98b6-7c019da6969c",
       "name": "SSH: gravar clickup_id",
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "position": [
         2000,
-        -160
+        0
       ],
       "credentials": {
         "sshPrivateKey": {
-          "id": "INTaARo4ztrtWNoK",
-          "name": "Nobita - SSH Private Key"
+          "id": "3wD0Y015cAYWJxuq",
+          "name": "SSH Private Key account"
         }
       },
       "notes": "Mesma credencial SSH do workflow ClickUp -> TaskWarrior."
     },
     {
       "parameters": {
-        "jsCode": "// Monta o PUT /task/{id} so com os campos que mudaram.\nconst ev = $input.first().json.body;\nconst PRIO = { H: 2, M: 3, L: 4 };\nconst dueMs = (s) => {\n  const m = /^(\\d{4})(\\d{2})(\\d{2})T(\\d{2})(\\d{2})(\\d{2})Z$/.exec(s || '');\n  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : null;\n};\nconst body = {};\nif (ev.changed.includes('description')) body.name = ev.description;\nif (ev.changed.includes('priority')) body.priority = PRIO[ev.priority] ?? null;\nif (ev.changed.includes('due')) { body.due_date = dueMs(ev.due); if (body.due_date) body.due_date_time = true; }\nreturn [{ json: { url: `https://api.clickup.com/api/v2/task/${ev.clickupId}`, body } }];\n"
+        "jsCode": "// Monta o PUT /task/{id} so com os campos que mudaram.\nconst ev = $input.first().json.body;\nconst PRIO = { H: 2, M: 3, L: 4 };\nconst dueMs = (s) => {\n  const m = /^(\\d{4})(\\d{2})(\\d{2})T(\\d{2})(\\d{2})(\\d{2})Z$/.exec(s || '');\n  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : null;\n};\nif (!/^[A-Za-z0-9]+$/.test(String(ev.clickupId || ''))) throw new Error('clickupId invalido');\nif (!Array.isArray(ev.changed)) throw new Error('changed invalido');\nconst body = {};\nif (ev.changed.includes('description')) body.name = ev.description;\nif (ev.changed.includes('priority')) body.priority = PRIO[ev.priority] ?? null;\nif (ev.changed.includes('due')) { body.due_date = dueMs(ev.due); if (body.due_date) body.due_date_time = true; }\nreturn [{ json: { url: `https://api.clickup.com/api/v2/task/${ev.clickupId}`, body } }];\n"
       },
-      "id": "id-upd",
+      "id": "82185a0c-caaa-4a42-9f57-26faa63cf7ee",
       "name": "Montar atualizacao",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        460,
-        200
+        464,
+        368
       ],
       "notes": "Why Code: so envia os campos que mudaram e trata remocao de prazo/prioridade (null)."
     },
     {
       "parameters": {
-        "jsCode": "// Annotation nova do TaskWarrior -> comentario. Uma so: o texto; varias (ex.: as que\n// existiam quando o card foi criado): uma linha por annotation com a data.\nconst ev = $input.first().json.body;\nconst fmt = (ms) => new Date(Number(ms)).toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' });\nconst a = ev.annotations || [];\nif (a.length === 0) return [];\nconst text = a.length === 1\n  ? a[0].description\n  : 'Anotações do TaskWarrior:\\n' + a.map((x) => `- [${fmt(x.entry)}] ${x.description}`).join('\\n');\nreturn [{ json: { url: `https://api.clickup.com/api/v2/task/${ev.clickupId}/comment`, body: { comment_text: text, notify_all: false } } }];\n"
+        "jsCode": "// Annotation nova do TaskWarrior -> comentario. Uma so: o texto; varias (ex.: as que\n// existiam quando o card foi criado): uma linha por annotation com a data.\nconst ev = $input.first().json.body;\nconst fmt = (ms) => new Date(Number(ms)).toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' });\nif (!/^[A-Za-z0-9]+$/.test(String(ev.clickupId || ''))) throw new Error('clickupId invalido');\nconst a = ev.annotations || [];\nif (a.length === 0) return [];\nconst text = a.length === 1\n  ? a[0].description\n  : 'Anotações do TaskWarrior:\\n' + a.map((x) => `- [${fmt(x.entry)}] ${x.description}`).join('\\n');\nreturn [{ json: { url: `https://api.clickup.com/api/v2/task/${ev.clickupId}/comment`, body: { comment_text: text, notify_all: false } } }];\n"
       },
-      "id": "id-cmt",
+      "id": "fd2c4709-0721-430d-9e48-8f9c19d70ceb",
       "name": "Montar comentario",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        460,
-        400
+        464,
+        560
       ],
       "notes": "Why Code: formata uma ou varias annotations como texto do comentario."
     },
     {
       "parameters": {
+        "method": "POST",
         "url": "={{ $json.url }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "clickUpApi",
-        "options": {},
-        "method": "POST",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.body) }}"
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
       },
-      "id": "id-ClickUp: comentar",
+      "id": "1a416fcf-dbdc-4d15-a12f-9b59d3e950ed",
       "name": "ClickUp: comentar",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        680,
-        400
+        688,
+        560
       ],
       "credentials": {
         "clickUpApi": {
-          "id": "6Wlr0VlkHHKuzqD6",
+          "id": "iy52UME1VAt471jr",
           "name": "ClickUp account"
         }
       },
@@ -319,26 +329,26 @@
     },
     {
       "parameters": {
+        "method": "PUT",
         "url": "={{ $json.url }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "clickUpApi",
-        "options": {},
-        "method": "PUT",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.body) }}"
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
       },
-      "id": "id-ClickUp: atualizar card",
+      "id": "3c9337cc-b4db-49e6-af9a-21aca9f28854",
       "name": "ClickUp: atualizar card",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        680,
-        200
+        688,
+        368
       ],
       "credentials": {
         "clickUpApi": {
-          "id": "6Wlr0VlkHHKuzqD6",
+          "id": "iy52UME1VAt471jr",
           "name": "ClickUp account"
         }
       },
@@ -483,9 +493,17 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "binaryMode": "separate"
   },
+  "versionId": "bea99ff6-ce86-4645-8190-954899a2e468",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f069a7ba74571e4ac175a9a81d6687f8428aee442a0d3e02b96cf1358c762a37"
+  },
+  "nodeGroups": [],
+  "id": "CbNPWejOZtR5tHGA",
   "tags": []
 }

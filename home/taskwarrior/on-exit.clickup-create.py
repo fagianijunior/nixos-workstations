@@ -10,7 +10,9 @@ preenchido depois (task modify), pois recebe toda task alterada no comando.
 Contrato on-exit: stdin = uma task JSON por linha (estado final); stdout = texto
 mostrado ao usuario; exit 0. NUNCA falha o `task`: erros viram aviso no stderr.
 Configuracao (opcional): CLICKUP_SYNC_WEBHOOK
-  (default: http://localhost:5678/webhook/clickup-sync)
+  (default: https://n8n.fagiani.com.br/webhook/f96fe495-3ebd-443d-a772-a2c10ca862ca)
+  CLICKUP_SYNC_TOKEN_FILE: arquivo com o token do Header Auth do webhook
+  (default: ~/.config/n8n-webhook/token; cabecalho X-Webhook-Token)
 """
 import json
 import os
@@ -18,12 +20,25 @@ import sys
 import urllib.request
 
 WEBHOOK_URL = os.environ.get(
-    "CLICKUP_SYNC_WEBHOOK", "http://localhost:5678/webhook/clickup-sync"
+    "CLICKUP_SYNC_WEBHOOK",
+    "https://n8n.fagiani.com.br/webhook/f96fe495-3ebd-443d-a772-a2c10ca862ca",
+)
+TOKEN_FILE = os.path.expanduser(
+    os.environ.get("CLICKUP_SYNC_TOKEN_FILE", "~/.config/n8n-webhook/token")
 )
 TIMEOUT_S = 5
 ZAMMAD_PREFIX = "Ticket#"
 
 
+def headers():
+    # User-Agent proprio: a Cloudflare costuma bloquear o padrao "Python-urllib".
+    h = {"Content-Type": "application/json", "User-Agent": "taskwarrior-hook/1.0"}
+    try:
+        with open(TOKEN_FILE) as fh:
+            h["X-Webhook-Token"] = fh.read().strip()
+    except OSError:
+        pass  # sem token: o n8n vai responder 403 e o aviso aparece no stderr
+    return h
 def warn(msg):
     print(f"[clickup-create] {msg}", file=sys.stderr)
 
@@ -50,7 +65,7 @@ def send(task):
     req = urllib.request.Request(
         WEBHOOK_URL,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers=headers(),
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
