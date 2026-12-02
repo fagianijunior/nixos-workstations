@@ -15,7 +15,7 @@
 #
 final: prev:
 let
-  version = "1.6.2";
+  version = "1.6.8";
 in
 {
   kiro = prev.stdenv.mkDerivation {
@@ -25,7 +25,7 @@ in
     src = final.fetchurl {
       url = "https://prod.download.desktop.kiro.dev/releases/stable/linux-x64/signed/${version}/tar/kiro-ide-${version}-stable-linux-x64.tar.gz";
       # Para obter o hash: veja instruções no topo deste arquivo
-      hash = "sha256-7a/cyWIRjfW1XOiEPWYsHqtv0EfaZxcZaGOmjTF8yEU=";
+      hash = "sha256-gkLpDfaXjvZvwhRB57Rf/6GqXFFfERLEvgrXR4MeA84=";
     };
 
     nativeBuildInputs = [
