@@ -60,7 +60,7 @@
       ],
       "credentials": {
         "clickUpApi": {
-          "id": "6Wlr0VlkHHKuzqD6",
+          "id": "iy52UME1VAt471jr",
           "name": "ClickUp account"
         }
       },
@@ -125,8 +125,8 @@
       ],
       "credentials": {
         "sshPrivateKey": {
-          "id": "INTaARo4ztrtWNoK",
-          "name": "Nobita - SSH Private Key"
+          "id": "3wD0Y015cAYWJxuq",
+          "name": "SSH Private Key account"
         }
       },
       "notes": "Executa o comando `task add` na nobita, como o usuario terabytes, via SSH.\n\nCredencial SSH (crie no n8n em Credentials -> SSH):\n- Host: nobita  (hostname na tailnet/LAN; ou localhost/127.0.0.1 se o n8n roda na PROPRIA nobita)\n- Port: 22\n- Username: terabytes\n- Private Key: a chave privada correspondente a uma das public keys em modules/common/default.nix (users.users.terabytes.openssh.authorizedKeys.keys). Gere um par dedicado para o n8n e adicione a public la, em vez de reusar uma chave pessoal.\n\nIMPORTANTE: o binario `task` precisa estar no PATH do shell nao-interativo do SSH. O taskwarrior3 e instalado via home-manager (home/taskwarrior), entao normalmente esta em ~/.nix-profile/bin. Se o `task` nao for encontrado, troque o comando por caminho absoluto, ex.: /home/terabytes/.nix-profile/bin/task ..., ou defina o PATH no inicio do comando.\n\nSe o n8n roda NA PROPRIA nobita (que e o caso hoje, services.n8n na nobita), o SSH e para localhost -- ainda funciona e mantem o workflow portavel caso o n8n migre para o OrangePi depois (basta trocar Host para nobita)."
@@ -147,8 +147,8 @@
       ],
       "credentials": {
         "sshPrivateKey": {
-          "id": "INTaARo4ztrtWNoK",
-          "name": "Nobita - SSH Private Key"
+          "id": "3wD0Y015cAYWJxuq",
+          "name": "SSH Private Key account"
         }
       },
       "notes": "Exporta (JSON) as tarefas +clickup que ja existem no TaskWarrior, em qualquer status. Roda UMA vez por execucao, antes da busca no ClickUp. O node 'Filtrar novas' usa isso para mandar so tarefas novas ao Ollama, em vez de resumir tudo de hora em hora. Mesma credential SSH do node final."
@@ -200,8 +200,8 @@
       ],
       "credentials": {
         "openAiApi": {
-          "id": "GMCPJ2fIcXncxJFF",
-          "name": "OpenAI Ollama account"
+          "id": "KQi7aeWtqfYTtmkb",
+          "name": "OpenAI account"
         }
       },
       "onError": "continueRegularOutput",
@@ -299,7 +299,7 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",

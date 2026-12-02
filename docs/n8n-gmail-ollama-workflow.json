@@ -9,19 +9,19 @@
           "q": "in:inbox -label:AI"
         }
       },
-      "id": "d009e467-e0b2-45ba-b76a-b72575515a33",
+      "id": "3aaa44ac-09d8-40dd-9a63-e9764f4ef9fd",
       "name": "Pessoal: buscar inbox",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        -800,
-        96
+        176,
+        128
       ],
-      "webhookId": "6f3e69db-22f8-40fc-a9bf-48f4aea9da69",
+      "webhookId": "17dda54a-894a-48d6-8329-71a3b77cc686",
       "credentials": {
         "gmailOAuth2": {
-          "id": "yncXIzHJR24WUZX9",
-          "name": "fagianijunior@gmail.com"
+          "id": "nPG2SUArJjdJ9L6H",
+          "name": "Gmail account"
         }
       },
       "notes": "Conta: fagianijunior@gmail.com. Query 'in:inbox -label:AI' pega tudo que ainda esta na inbox e ainda nao foi classificado (sem nenhuma label sob AI/)."
@@ -49,18 +49,18 @@
           "temperature": 0
         }
       },
-      "id": "15e88e2f-d341-4457-9c94-dc06d5b54c65",
+      "id": "5a1d1452-733d-403d-bf90-0d39e16ff897",
       "name": "Pessoal: classificar",
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 1.8,
       "position": [
-        -352,
-        96
+        624,
+        128
       ],
       "credentials": {
         "openAiApi": {
-          "id": "GMCPJ2fIcXncxJFF",
-          "name": "OpenAI Ollama account"
+          "id": "KQi7aeWtqfYTtmkb",
+          "name": "OpenAI account"
         }
       }
     },
@@ -68,13 +68,13 @@
       "parameters": {
         "jsCode": "const categorias = ['Trabalho','Financeiro','Newsletters','Compras','Pessoal','Social','SpamProvavel'];\n// emails vem do Limpa json (nao do buscar inbox): o classificar recebe do\n// Limpa json, entao o indice i casa com o Limpa json, 1:1 em ordem.\nconst emails = $('Limpa json').all();\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  const item = items[i];\n  const email = emails[i] ? emails[i].json : {};\n  const raw = (item.json.message?.content ?? item.json.text ?? item.json.content ?? '').toString();\n  const limpo = raw.trim().split(/\\s+/)[0].replace(/[^A-Za-zÀ-ÿ]/g, '');\n  const match = categorias.find(c => c.toLowerCase() === limpo.toLowerCase()) || 'Pessoal';\n  item.json.categoria = match;\n  item.json.labelName = 'AI/' + match;\n  item.json.id = email.id;\n  item.json.threadId = email.threadId;\n}\nreturn items;"
       },
-      "id": "b0bb15dc-7ef5-4873-8a75-faee9aec3a99",
+      "id": "f1ec267c-791e-4e10-ac7e-ab399580a153",
       "name": "Pessoal: normalizar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        0,
-        192
+        976,
+        224
       ]
     },
     {
@@ -82,20 +82,20 @@
         "resource": "label",
         "returnAll": true
       },
-      "id": "c91fa286-3862-46c7-a310-83e8fc96d7b2",
+      "id": "02e2423c-bbb1-444a-9db9-8c0c00da4760",
       "name": "Pessoal: listar labels",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        0,
-        0
+        976,
+        32
       ],
-      "webhookId": "bf7204dc-d89b-4b95-a054-6cde1f82f515",
+      "webhookId": "00c21bd9-a224-4436-9049-7d531ccc03af",
       "executeOnce": true,
       "credentials": {
         "gmailOAuth2": {
-          "id": "yncXIzHJR24WUZX9",
-          "name": "fagianijunior@gmail.com"
+          "id": "nPG2SUArJjdJ9L6H",
+          "name": "Gmail account"
         }
       }
     },
@@ -103,13 +103,13 @@
       "parameters": {
         "jsCode": "const labels = $('Pessoal: listar labels').all().map(i => i.json);\nconst byName = {};\nfor (const l of labels) { byName[l.name] = l.id; }\nfor (const item of $input.all()) {\n  item.json.labelId = byName[item.json.labelName] || null;\n}\nreturn $input.all().filter(i => i.json.labelId);"
       },
-      "id": "ae2dba04-e3d5-4246-ac79-2cfc88fb750a",
+      "id": "9339b0fa-1a8a-40c9-8776-2cb781318d09",
       "name": "Pessoal: resolver labelId",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        224,
-        192
+        1200,
+        224
       ]
     },
     {
@@ -118,19 +118,19 @@
         "messageId": "={{ $json.id }}",
         "labelIds": "={{ [$json.labelId] }}"
       },
-      "id": "964624ff-86ff-499b-8760-4eab20b2ed41",
+      "id": "a8c20a41-b3c5-440e-b54e-b59eed16c19b",
       "name": "Pessoal: aplicar label",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        448,
-        96
+        1424,
+        128
       ],
-      "webhookId": "40285d05-5ef7-4b29-bd40-627f72f5d2a8",
+      "webhookId": "1b39d3e5-1b00-4c67-8b25-3b872e858c9a",
       "credentials": {
         "gmailOAuth2": {
-          "id": "yncXIzHJR24WUZX9",
-          "name": "fagianijunior@gmail.com"
+          "id": "nPG2SUArJjdJ9L6H",
+          "name": "Gmail account"
         }
       }
     },
@@ -140,19 +140,19 @@
         "messageId": "={{ $json.id }}",
         "labelIds": "={{ ['INBOX'] }}"
       },
-      "id": "2294fd05-b2a5-44cc-a91b-8d1d6163d8b2",
+      "id": "291bd678-b482-46fb-a3b5-aaadfd9095da",
       "name": "Pessoal: tirar da INBOX",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        736,
-        96
+        1712,
+        128
       ],
-      "webhookId": "739414db-6a45-4ba6-848e-1d370fb663f6",
+      "webhookId": "cfc4804f-310f-4c1c-b88b-6a52e4cef0d7",
       "credentials": {
         "gmailOAuth2": {
-          "id": "yncXIzHJR24WUZX9",
-          "name": "fagianijunior@gmail.com"
+          "id": "nPG2SUArJjdJ9L6H",
+          "name": "Gmail account"
         }
       },
       "notes": "Remove a label de sistema INBOX -> o email sai da caixa de entrada e fica apenas sob AI/<Categoria>. NAO mexe no status lido/nao-lido: emails nao lidos continuam nao lidos dentro da label."
@@ -167,19 +167,19 @@
         },
         "options": {}
       },
-      "id": "7a673d5b-c97f-447a-8eb4-a082620a1c35",
+      "id": "cce793bb-3473-442c-a546-9cc7de52a1f9",
       "name": "Trabalho: buscar inbox",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        -800,
-        480
+        176,
+        512
       ],
-      "webhookId": "aeea36b3-0f7f-439b-beac-4b02894c44ba",
+      "webhookId": "edec13c8-50a7-4f89-b00a-356b3de44775",
       "credentials": {
         "gmailOAuth2": {
-          "id": "bZbF4nvb5egXoaiP",
-          "name": "carlos.junior@veezor.com"
+          "id": "mvVzBzC9UHvL5aSA",
+          "name": "Gmail account 2"
         }
       },
       "notes": "Conta: carlos.junior@veezor.com. Mesma logica da conta pessoal: classifica por CONTEUDO, nao pela conta (um boleto aqui vira AI/Financeiro, nao AI/Trabalho)."
@@ -207,18 +207,18 @@
           "temperature": 0
         }
       },
-      "id": "98db3a49-b67d-4318-8059-d4d7d352f4b8",
+      "id": "805b8881-7791-4549-88c1-bec18e30fc49",
       "name": "Trabalho: classificar",
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 1.8,
       "position": [
-        -352,
-        480
+        624,
+        512
       ],
       "credentials": {
         "openAiApi": {
-          "id": "GMCPJ2fIcXncxJFF",
-          "name": "OpenAI Ollama account"
+          "id": "KQi7aeWtqfYTtmkb",
+          "name": "OpenAI account"
         }
       }
     },
@@ -226,13 +226,13 @@
       "parameters": {
         "jsCode": "const categorias = ['Trabalho','Financeiro','Newsletters','Compras','Pessoal','Social','SpamProvavel'];\n// emails vem do Limpa json (Trabalho): o classificar recebe dele, indice 1:1.\nconst emails = $('Limpa json (Trabalho)').all();\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  const item = items[i];\n  const email = emails[i] ? emails[i].json : {};\n  const raw = (item.json.message?.content ?? item.json.text ?? item.json.content ?? '').toString();\n  const limpo = raw.trim().split(/\\s+/)[0].replace(/[^A-Za-zÀ-ÿ]/g, '');\n  const match = categorias.find(c => c.toLowerCase() === limpo.toLowerCase()) || 'Trabalho';\n  item.json.categoria = match;\n  item.json.labelName = 'AI/' + match;\n  item.json.id = email.id;\n  item.json.threadId = email.threadId;\n}\nreturn items;"
       },
-      "id": "ba9472fe-0ed4-4af3-94bc-64ef1482dda8",
+      "id": "3a0e5f34-98c7-4220-b611-ad89c7ce050f",
       "name": "Trabalho: normalizar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        0,
-        576
+        976,
+        608
       ]
     },
     {
@@ -240,20 +240,20 @@
         "resource": "label",
         "returnAll": true
       },
-      "id": "6d3b14a5-4a36-4e0a-b6f4-f3faed1ae503",
+      "id": "b23c81ca-a9ca-4f40-9cbc-213cf997e018",
       "name": "Trabalho: listar labels",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        0,
-        384
+        976,
+        416
       ],
-      "webhookId": "257aa8e1-c9b2-4d3e-8791-0e39adc84e24",
+      "webhookId": "31433c6e-f531-4c3c-a9b9-8a9339563f0f",
       "executeOnce": true,
       "credentials": {
         "gmailOAuth2": {
-          "id": "bZbF4nvb5egXoaiP",
-          "name": "carlos.junior@veezor.com"
+          "id": "mvVzBzC9UHvL5aSA",
+          "name": "Gmail account 2"
         }
       }
     },
@@ -261,13 +261,13 @@
       "parameters": {
         "jsCode": "const labels = $('Trabalho: listar labels').all().map(i => i.json);\nconst byName = {};\nfor (const l of labels) { byName[l.name] = l.id; }\nfor (const item of $input.all()) {\n  item.json.labelId = byName[item.json.labelName] || null;\n}\nreturn $input.all().filter(i => i.json.labelId);"
       },
-      "id": "d8e166be-43e2-4367-a7b9-78c09cdf4b0d",
+      "id": "b9f105ea-c805-4dbc-8563-54069a74295e",
       "name": "Trabalho: resolver labelId",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        224,
-        576
+        1200,
+        608
       ]
     },
     {
@@ -276,19 +276,19 @@
         "messageId": "={{ $json.id }}",
         "labelIds": "={{ [$json.labelId] }}"
       },
-      "id": "e280b6f8-2f6c-4df3-a9f7-38b704942bb9",
+      "id": "2fce2228-da65-4231-b621-5b1c82945b70",
       "name": "Trabalho: aplicar label",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        448,
-        672
+        1424,
+        704
       ],
-      "webhookId": "597fd970-373d-48cd-b557-e925622f9606",
+      "webhookId": "5c2b2ffc-7948-4757-a592-326c8d730939",
       "credentials": {
         "gmailOAuth2": {
-          "id": "bZbF4nvb5egXoaiP",
-          "name": "carlos.junior@veezor.com"
+          "id": "mvVzBzC9UHvL5aSA",
+          "name": "Gmail account 2"
         }
       }
     },
@@ -298,19 +298,19 @@
         "messageId": "={{ $json.id }}",
         "labelIds": "={{ ['INBOX'] }}"
       },
-      "id": "962e04fd-9639-42c1-8aee-03437f420091",
+      "id": "d929f150-ff29-4e22-ba7f-4dc0924ac2ff",
       "name": "Trabalho: tirar da INBOX",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        736,
-        672
+        1712,
+        704
       ],
-      "webhookId": "0ff78d0a-5af1-4931-acbd-cf0c6fdc019f",
+      "webhookId": "af042e7f-f7a2-472f-a3a6-ace00636786c",
       "credentials": {
         "gmailOAuth2": {
-          "id": "bZbF4nvb5egXoaiP",
-          "name": "carlos.junior@veezor.com"
+          "id": "mvVzBzC9UHvL5aSA",
+          "name": "Gmail account 2"
         }
       }
     },
@@ -342,10 +342,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        1248,
-        384
+        2224,
+        416
       ],
-      "id": "43892b89-e1f1-4364-bbc9-35156d99fb7d",
+      "id": "f42d8778-fbfd-4d15-9715-e0631a69e1cc",
       "name": "If"
     },
     {
@@ -357,15 +357,15 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1472,
-        384
+        2448,
+        416
       ],
-      "id": "8618f347-0cda-46e8-8e91-a02ba93ffeac",
+      "id": "f356af88-bd78-43d3-b044-1dd8986046c2",
       "name": "Send a text message",
-      "webhookId": "52856b17-a89b-48a2-9c5b-c03c72896657",
+      "webhookId": "52a5f67a-e906-4131-96f3-971726998d18",
       "credentials": {
         "telegramApi": {
-          "id": "YhiUQTBqa5k4GBTO",
+          "id": "NyoGorcioVYqyeeX",
           "name": "Telegram account"
         }
       }
@@ -392,15 +392,15 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2.3,
       "position": [
-        672,
-        384
+        1648,
+        416
       ],
-      "id": "f68798f4-92f9-4cec-a671-d69c18aa167e",
+      "id": "4a240b27-7a48-40a1-8d2e-d19c83a3dfb9",
       "name": "Importancia",
       "credentials": {
         "openAiApi": {
-          "id": "GMCPJ2fIcXncxJFF",
-          "name": "OpenAI Ollama account"
+          "id": "KQi7aeWtqfYTtmkb",
+          "name": "OpenAI account"
         }
       }
     },
@@ -411,10 +411,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -576,
-        96
+        400,
+        128
       ],
-      "id": "b64ac615-61a2-469b-9450-328b27eea4e3",
+      "id": "d2605c7e-fbd7-4d2f-a040-26f8cbbdbb29",
       "name": "Limpa json"
     },
     {
@@ -424,10 +424,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        448,
-        288
+        1424,
+        320
       ],
-      "id": "d7f26be9-c252-49a2-98a0-0a20c1da915c",
+      "id": "5c1fdd86-4c64-4f7f-b0cd-76e757cfa13c",
       "name": "Filtra importantes"
     },
     {
@@ -437,10 +437,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -576,
-        480
+        400,
+        512
       ],
-      "id": "d35ae3e5-4f31-4526-957d-d4a490b19232",
+      "id": "85b8a4fa-2385-48ac-a0a6-1f2452b73516",
       "name": "Limpa json (Trabalho)"
     },
     {
@@ -450,10 +450,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1024,
-        384
+        2000,
+        416
       ],
-      "id": "7bc4234d-1075-44b0-92ab-fa1dbd8f5081",
+      "id": "0b6f930f-8b99-41bd-bc55-81797cd8a3c6",
       "name": "Une resultado com email",
       "retryOnFail": false,
       "maxTries": 3
@@ -465,10 +465,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        448,
-        480
+        1424,
+        512
       ],
-      "id": "84246007-c363-4e87-bbad-50f74b009645",
+      "id": "f7dec476-5a7e-4fff-bdaa-2a7974326e51",
       "name": "Trabalho: Filtra importantes"
     },
     {
@@ -482,13 +482,13 @@
           ]
         }
       },
-      "id": "3fca69cf-73af-444e-bfae-3660a89d1d52",
+      "id": "b32bade8-2b28-4122-95d1-3d615e8554fd",
       "name": "De hora em hora",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        -1024,
-        288
+        -48,
+        320
       ],
       "notes": "Dispara todos os dias as 13:00, timezone America/Fortaleza (definido no modulo NixOS services.n8n em GENERIC_TIMEZONE)."
     }
@@ -723,13 +723,17 @@
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "availableInMCP": true
+    "timeSavedMode": "fixed",
+    "timezone": "America/Sao_Paulo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
-  "versionId": "2d679968-185a-4970-bae2-93e3accdd8a3",
+  "versionId": "9fe8e14e-6872-4361-b944-39629a248375",
   "meta": {
-    "instanceId": "4cd3e6e5c61a0c36d20565266deb9e46caed1d457d948f567a26e5559e04a956"
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f069a7ba74571e4ac175a9a81d6687f8428aee442a0d3e02b96cf1358c762a37"
   },
   "nodeGroups": [],
-  "id": "JYtpMjiwtf5BoeOd",
+  "id": "epUCbtiZLOZ6RhI3",
   "tags": []
 }
