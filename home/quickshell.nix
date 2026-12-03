@@ -22,4 +22,8 @@ in
   # QuickShell config gerenciado pelo home-manager (imutável no store).
   # Para editar: alterar os arquivos em home/quickshell/config e rodar home-manager switch.
   xdg.configFile."quickshell".source = ./quickshell/config;
+
+  # As opções de módulos/GPU do painel ficam fora do store, em
+  # ~/.config/quickshell-settings/config.json (criado manualmente em cada máquina).
+  # Veja o formato em home/quickshell/config/shell.qml.
 }
