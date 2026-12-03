@@ -20,7 +20,7 @@
 final: prev:
 let
   pname = "clickup";
-  version = "3.5.402";
+  version = "3.5.452";
 
   src = final.fetchurl {
     # Using archive.org because the website doesn't store older versions of the software.
