@@ -206,6 +206,65 @@
       },
       "onError": "continueRegularOutput",
       "notes": "Resume o text_content de cada tarefa NOVA com o Ollama local (gemma3:4b, mesma credential do workflow do Gmail). Este node substitui os campos do item pela resposta do modelo; por isso 'Montar comando task' le a tarefa original de 'Filtrar novas' pela mesma posicao. Se o Ollama falhar (onError continua), a tarefa e criada sem annotation."
+    },
+    {
+      "id": "05ad7161-c24c-4a1e-86ef-28203d5a191d",
+      "name": "Ollama: checar disponibilidade",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        40,
+        -300
+      ],
+      "onError": "continueRegularOutput",
+      "notes": "Consulta GET /api/tags do Ollama (timeout 5 s). Se o Ollama estiver desligado ou inacessivel, o erro e engolido (continueRegularOutput) e o proximo no encerra o fluxo sem falha. Troque a URL se o Ollama mudar de endereco.",
+      "parameters": {
+        "url": "http://nobita:11434/api/tags",
+        "options": {
+          "timeout": 5000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "e62dc888-b4a7-45a0-8f21-74996f627f8a",
+      "name": "Ollama disponivel?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        260,
+        -300
+      ],
+      "notes": "true = Ollama respondeu 200 e tem o modelo gemma3:4b; segue o fluxo. false = encerra aqui, sem erro.",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "03d79a93-16e2-4454-9d18-9b1374a3c629",
+              "leftValue": "={{ $json.statusCode === 200 && (($json.body && $json.body.models) || []).some(m => m.name === 'gemma3:4b') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
     }
   ],
   "pinData": {},
@@ -214,7 +273,7 @@
       "main": [
         [
           {
-            "node": "Config",
+            "node": "Ollama: checar disponibilidade",
             "type": "main",
             "index": 0
           }
@@ -292,6 +351,28 @@
         [
           {
             "node": "SSH: task add no nobita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama: checar disponibilidade": {
+      "main": [
+        [
+          {
+            "node": "Ollama disponivel?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama disponivel?": {
+      "main": [
+        [
+          {
+            "node": "Config",
             "type": "main",
             "index": 0
           }
