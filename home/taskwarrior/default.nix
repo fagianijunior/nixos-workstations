@@ -31,7 +31,7 @@
 
   # Hooks ClickUp (criar/atualizar card): on-exit cria o card das tasks +work com
   # client e sem clickup_id; on-modify envia mudancas de descricao/prazo/prioridade.
-  # Ambos chamam o webhook /clickup-sync do n8n (docs/n8n-clickup-sync-workflow.json).
+  # Ambos chamam o webhook /clickup-sync do n8n (docs/n8n/workflows/n8n-clickup-sync-workflow.json).
   home.file.".local/share/task/hooks/on-exit.clickup-create" = {
     source     = ./on-exit.clickup-create.py;
     executable = true;
