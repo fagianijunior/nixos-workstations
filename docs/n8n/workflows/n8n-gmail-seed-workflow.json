@@ -1,0 +1,497 @@
+{
+  "name": "Gmail Organizer: carga inicial de regras (executar uma vez)",
+  "nodes": [
+    {
+      "id": "40d6efd4-1eb3-4758-80f1-2744910b6c79",
+      "name": "Executar manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {},
+      "notes": "Carga inicial UNICA: gera regras a partir dos emails que ja tem label AI/. So le (messages.list + messages.get em formato metadata, so o cabecalho From). Pode ser apagado depois."
+    },
+    {
+      "id": "61b88d50-9f97-487d-853b-dbc877b00e14",
+      "name": "Pessoal: listar labels",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        220,
+        200
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "resource": "label",
+        "returnAll": true
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nPG2SUArJjdJ9L6H",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "65e24c24-41c7-4000-83ea-7064da487354",
+      "name": "Pessoal: consultas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        200
+      ],
+      "notes": "",
+      "parameters": {
+        "jsCode": "// Why Code: monta uma consulta por categoria AI/<cat> com o id da label (labelIds e mais confiavel que q=label:).\nconst CATS = [\"Trabalho\", \"Financeiro\", \"Newsletters\", \"Compras\", \"Pessoal\", \"Social\", \"SpamProvavel\"];\nconst byName = {};\nfor (const l of $('Pessoal: listar labels').all()) byName[l.json.name] = l.json.id;\nreturn CATS.filter((c) => byName['AI/' + c]).map((cat) => ({ json: { cat, labelId: byName['AI/' + cat] } }));"
+      }
+    },
+    {
+      "id": "110a4ade-399e-4136-91fe-0a5a83cd0b86",
+      "name": "Pessoal: listar emails por label",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        200
+      ],
+      "notes": "Ate 40 emails mais recentes por categoria (280 por conta no maximo).",
+      "parameters": {
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "labelIds",
+              "value": "={{ $json.labelId }}"
+            },
+            {
+              "name": "maxResults",
+              "value": "40"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nPG2SUArJjdJ9L6H",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "9422a5a9-2df9-4984-a34a-74d687a2c648",
+      "name": "Pessoal: achatar ids",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        200
+      ],
+      "notes": "",
+      "parameters": {
+        "jsCode": "// Why Code: uma linha por email (id + categoria), na ordem das consultas.\nconst consultas = $('Pessoal: consultas').all();\nconst out = [];\n$input.all().forEach((it, i) => {\n  const cat = consultas[i] && consultas[i].json.cat;\n  for (const m of it.json.messages || []) out.push({ json: { id: m.id, cat } });\n});\nreturn out;"
+      }
+    },
+    {
+      "id": "2ee0b48f-5527-4107-8176-78e9bc07e230",
+      "name": "Pessoal: ler remetente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        200
+      ],
+      "notes": "messages.get format=metadata, so o cabecalho From. Lotes de 10 com 1 s de pausa para nao estressar a API.",
+      "parameters": {
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/messages/{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "metadata"
+            },
+            {
+              "name": "metadataHeaders",
+              "value": "From"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 10,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nPG2SUArJjdJ9L6H",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "f427a237-a049-4b73-a143-3bf88278d00f",
+      "name": "Trabalho: listar labels",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1420,
+        200
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "resource": "label",
+        "returnAll": true
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mvVzBzC9UHvL5aSA",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "id": "c116941a-c343-4f9e-ba49-4af3d5aedd08",
+      "name": "Trabalho: consultas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1640,
+        200
+      ],
+      "notes": "",
+      "parameters": {
+        "jsCode": "// Why Code: monta uma consulta por categoria AI/<cat> com o id da label (labelIds e mais confiavel que q=label:).\nconst CATS = [\"Trabalho\", \"Financeiro\", \"Newsletters\", \"Compras\", \"Pessoal\", \"Social\", \"SpamProvavel\"];\nconst byName = {};\nfor (const l of $('Trabalho: listar labels').all()) byName[l.json.name] = l.json.id;\nreturn CATS.filter((c) => byName['AI/' + c]).map((cat) => ({ json: { cat, labelId: byName['AI/' + cat] } }));"
+      }
+    },
+    {
+      "id": "4c6d1bc1-e573-40ec-a60a-6485a52cb771",
+      "name": "Trabalho: listar emails por label",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1860,
+        200
+      ],
+      "notes": "Ate 40 emails mais recentes por categoria (280 por conta no maximo).",
+      "parameters": {
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "labelIds",
+              "value": "={{ $json.labelId }}"
+            },
+            {
+              "name": "maxResults",
+              "value": "40"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mvVzBzC9UHvL5aSA",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "id": "2c9bc0d3-e832-4416-a021-ee3c4cb48e9e",
+      "name": "Trabalho: achatar ids",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        200
+      ],
+      "notes": "",
+      "parameters": {
+        "jsCode": "// Why Code: uma linha por email (id + categoria), na ordem das consultas.\nconst consultas = $('Trabalho: consultas').all();\nconst out = [];\n$input.all().forEach((it, i) => {\n  const cat = consultas[i] && consultas[i].json.cat;\n  for (const m of it.json.messages || []) out.push({ json: { id: m.id, cat } });\n});\nreturn out;"
+      }
+    },
+    {
+      "id": "8a13b517-fca1-43b0-98d1-d4be5bf53a10",
+      "name": "Trabalho: ler remetente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2300,
+        200
+      ],
+      "notes": "messages.get format=metadata, so o cabecalho From. Lotes de 10 com 1 s de pausa para nao estressar a API.",
+      "parameters": {
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/messages/{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "metadata"
+            },
+            {
+              "name": "metadataHeaders",
+              "value": "From"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 10,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mvVzBzC9UHvL5aSA",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "id": "e0708942-3b45-4032-8fdb-9e61a5c5587a",
+      "name": "Agregar por remetente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2620,
+        200
+      ],
+      "notes": "",
+      "parameters": {
+        "jsCode": "// Why Code: conta categorias por remetente nas duas contas e mantem so as dominantes.\nconst MIN_EMAILS = 2;      // minimo de emails do remetente na amostra\nconst MIN_DOMINANCIA = 0.8; // fracao minima da categoria mais frequente\nconst senderOf = (e) => {\n  const f = e;\n  let a = '';\n  if (f && f.value && f.value[0]) a = f.value[0].address;\n  else if (typeof f === 'string') a = (f.match(/<([^>]+)>/) || [])[1] || f;\n  return String(a || '').trim().toLowerCase();\n};\nconst cont = {};\nfor (const P of ['Pessoal', 'Trabalho']) {\n  const base = $(P + ': achatar ids').all();\n  $(P + ': ler remetente').all().forEach((it, i) => {\n    const cat = base[i] && base[i].json.cat;\n    const hdr = ((it.json.payload && it.json.payload.headers) || []).find((h) => h.name.toLowerCase() === 'from');\n    const s = senderOf(hdr ? hdr.value : '');\n    if (!s || !cat) return;\n    cont[s] = cont[s] || {};\n    cont[s][cat] = (cont[s][cat] || 0) + 1;\n  });\n}\nconst out = [];\nfor (const [sender, cats] of Object.entries(cont)) {\n  const total = Object.values(cats).reduce((a, b) => a + b, 0);\n  const [cat, n] = Object.entries(cats).sort((a, b) => b[1] - a[1])[0];\n  if (total >= MIN_EMAILS && n / total >= MIN_DOMINANCIA) out.push({ json: { sender, categoria: cat, origem: 'inicial' } });\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "631a51da-d28a-4a4b-bc05-16d7f5f265e2",
+      "name": "Gravar regra",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2840,
+        200
+      ],
+      "notes": "",
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "t3PsNVDtvLw9qfLT"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "sender",
+              "condition": "eq",
+              "keyValue": "={{ $json.sender }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sender": "={{ $json.sender }}",
+            "categoria": "={{ $json.categoria }}",
+            "origem": "={{ $json.origem }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "sender",
+              "displayName": "sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "origem",
+              "displayName": "origem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Executar manualmente": {
+      "main": [
+        [
+          {
+            "node": "Pessoal: listar labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pessoal: listar labels": {
+      "main": [
+        [
+          {
+            "node": "Pessoal: consultas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pessoal: consultas": {
+      "main": [
+        [
+          {
+            "node": "Pessoal: listar emails por label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pessoal: listar emails por label": {
+      "main": [
+        [
+          {
+            "node": "Pessoal: achatar ids",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pessoal: achatar ids": {
+      "main": [
+        [
+          {
+            "node": "Pessoal: ler remetente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pessoal: ler remetente": {
+      "main": [
+        [
+          {
+            "node": "Trabalho: listar labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trabalho: listar labels": {
+      "main": [
+        [
+          {
+            "node": "Trabalho: consultas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trabalho: consultas": {
+      "main": [
+        [
+          {
+            "node": "Trabalho: listar emails por label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trabalho: listar emails por label": {
+      "main": [
+        [
+          {
+            "node": "Trabalho: achatar ids",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trabalho: achatar ids": {
+      "main": [
+        [
+          {
+            "node": "Trabalho: ler remetente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trabalho: ler remetente": {
+      "main": [
+        [
+          {
+            "node": "Agregar por remetente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agregar por remetente": {
+      "main": [
+        [
+          {
+            "node": "Gravar regra",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

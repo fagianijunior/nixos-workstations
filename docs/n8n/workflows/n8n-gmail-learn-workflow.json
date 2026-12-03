@@ -1,0 +1,424 @@
+{
+  "name": "Gmail Organizer: aprender com correcoes (mensal)",
+  "nodes": [
+    {
+      "id": "dda32f6b-ff64-49c3-93ca-f4974cdf823e",
+      "name": "Mensal (dia 1, 09:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 1 * *"
+            }
+          ]
+        }
+      },
+      "notes": "Roda uma vez por mes. Para testar, use 'Execute workflow' manualmente."
+    },
+    {
+      "id": "a449f113-5735-42a9-b0df-f85e79e3f601",
+      "name": "Pessoal: listar labels",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        220,
+        200
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "resource": "label",
+        "returnAll": true
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nPG2SUArJjdJ9L6H",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "9c150c53-e46c-49e8-bfe3-ba476fb7f686",
+      "name": "Pessoal: consultas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        200
+      ],
+      "notes": "",
+      "parameters": {
+        "jsCode": "// Why Code: monta uma consulta por categoria AI/<cat> com o id da label (labelIds e mais confiavel que q=label:).\nconst CATS = [\"Trabalho\", \"Financeiro\", \"Newsletters\", \"Compras\", \"Pessoal\", \"Social\", \"SpamProvavel\"];\nconst byName = {};\nfor (const l of $('Pessoal: listar labels').all()) byName[l.json.name] = l.json.id;\nreturn CATS.filter((c) => byName['AI/' + c]).map((cat) => ({ json: { cat, labelId: byName['AI/' + cat] } }));"
+      }
+    },
+    {
+      "id": "377700c4-f478-432c-9bc3-c02998b96547",
+      "name": "Pessoal: listar emails por label",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        200
+      ],
+      "notes": "messages.list: so ids (1 chamada por categoria, 5 unidades de cota). Nao le o conteudo dos emails.",
+      "parameters": {
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "labelIds",
+              "value": "={{ $json.labelId }}"
+            },
+            {
+              "name": "q",
+              "value": "newer_than:40d"
+            },
+            {
+              "name": "maxResults",
+              "value": "500"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nPG2SUArJjdJ9L6H",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "id": "a49d3362-cedd-43ee-bcbd-23d57f1bc07c",
+      "name": "Trabalho: listar labels",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1000,
+        200
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "resource": "label",
+        "returnAll": true
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mvVzBzC9UHvL5aSA",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "id": "f8b938b7-6316-4535-bf7a-5e989e948572",
+      "name": "Trabalho: consultas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        200
+      ],
+      "notes": "",
+      "parameters": {
+        "jsCode": "// Why Code: monta uma consulta por categoria AI/<cat> com o id da label (labelIds e mais confiavel que q=label:).\nconst CATS = [\"Trabalho\", \"Financeiro\", \"Newsletters\", \"Compras\", \"Pessoal\", \"Social\", \"SpamProvavel\"];\nconst byName = {};\nfor (const l of $('Trabalho: listar labels').all()) byName[l.json.name] = l.json.id;\nreturn CATS.filter((c) => byName['AI/' + c]).map((cat) => ({ json: { cat, labelId: byName['AI/' + cat] } }));"
+      }
+    },
+    {
+      "id": "249d31ca-b38f-46fc-96df-befbbff17c32",
+      "name": "Trabalho: listar emails por label",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        200
+      ],
+      "notes": "messages.list: so ids (1 chamada por categoria, 5 unidades de cota). Nao le o conteudo dos emails.",
+      "parameters": {
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "labelIds",
+              "value": "={{ $json.labelId }}"
+            },
+            {
+              "name": "q",
+              "value": "newer_than:40d"
+            },
+            {
+              "name": "maxResults",
+              "value": "500"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mvVzBzC9UHvL5aSA",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "id": "21c91550-8ff1-46cc-900c-27ec745ef5f8",
+      "name": "Ler email_log",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1800,
+        200
+      ],
+      "notes": "Historico do que a IA atribuiu.",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ixinWLQqElQ0LLlg"
+        },
+        "returnAll": true
+      }
+    },
+    {
+      "id": "7d2af8e8-4cf2-4bbe-92d1-a8f52987caba",
+      "name": "Ler email_rules",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2020,
+        200
+      ],
+      "notes": "Regras atuais (para nao sobrescrever as manuais).",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "t3PsNVDtvLw9qfLT"
+        },
+        "returnAll": true
+      }
+    },
+    {
+      "id": "876a8ef1-cecf-4a40-bafd-6c4e2d5b7f9e",
+      "name": "Decidir regras",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        200
+      ],
+      "notes": "",
+      "parameters": {
+        "jsCode": "// Why Code: compara a label atual de cada email com a registrada no email_log e\n// transforma as correcoes manuais em regras por remetente (endereco exato).\nconst MIN_CORRECOES = 1;   // quantas correcoes do mesmo remetente para virar regra\nconst CATS = [\"Trabalho\", \"Financeiro\", \"Newsletters\", \"Compras\", \"Pessoal\", \"Social\", \"SpamProvavel\"];\n\n// categoria atual de cada messageId, conforme as listagens por label\nconst atual = {};     // id -> categoria | null (se aparece em mais de uma AI/ = ambiguo)\nfor (const P of ['Pessoal', 'Trabalho']) {\n  const consultas = $(P + ': consultas').all();\n  const listas = $(P + ': listar emails por label').all();\n  listas.forEach((it, i) => {\n    const cat = consultas[i] && consultas[i].json.cat;\n    for (const m of it.json.messages || []) {\n      atual[m.id] = (m.id in atual && atual[m.id] !== cat) ? null : cat;\n    }\n  });\n}\n\nconst log = {};\nfor (const r of $('Ler email_log').all()) if (r.json.messageId) log[r.json.messageId] = r.json;\n\nconst manuais = new Set();\nfor (const r of $('Ler email_rules').all()) {\n  if (r.json.sender && r.json.origem === 'manual') manuais.add(String(r.json.sender).toLowerCase());\n}\n\n// correcao = email que hoje esta numa AI/<cat> diferente da registrada\nconst votos = {};   // sender -> {cat: n}\nfor (const [id, cat] of Object.entries(atual)) {\n  const l = log[id];\n  if (!cat || !l || !l.sender || !CATS.includes(cat) || l.categoriaAtribuida === cat) continue;\n  const s = String(l.sender).toLowerCase();\n  if (manuais.has(s)) continue;\n  votos[s] = votos[s] || {};\n  votos[s][cat] = (votos[s][cat] || 0) + 1;\n}\n\nconst out = [];\nfor (const [sender, cats] of Object.entries(votos)) {\n  const ord = Object.entries(cats).sort((a, b) => b[1] - a[1]);\n  if (ord[0][1] < MIN_CORRECOES) continue;\n  if (ord.length > 1 && ord[0][1] === ord[1][1]) continue;   // empate: nao decide\n  out.push({ json: { sender, categoria: ord[0][0], origem: 'aprendida' } });\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "ba9336ca-55e9-400b-a3e8-96872c7ac29b",
+      "name": "Gravar regra",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2460,
+        200
+      ],
+      "notes": "Upsert por sender. Regras com origem 'manual' nunca chegam aqui (filtradas em 'Decidir regras').",
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "t3PsNVDtvLw9qfLT"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "sender",
+              "condition": "eq",
+              "keyValue": "={{ $json.sender }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sender": "={{ $json.sender }}",
+            "categoria": "={{ $json.categoria }}",
+            "origem": "={{ $json.origem }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "sender",
+              "displayName": "sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "origem",
+              "displayName": "origem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Mensal (dia 1, 09:00)": {
+      "main": [
+        [
+          {
+            "node": "Pessoal: listar labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pessoal: listar labels": {
+      "main": [
+        [
+          {
+            "node": "Pessoal: consultas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pessoal: consultas": {
+      "main": [
+        [
+          {
+            "node": "Pessoal: listar emails por label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pessoal: listar emails por label": {
+      "main": [
+        [
+          {
+            "node": "Trabalho: listar labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trabalho: listar labels": {
+      "main": [
+        [
+          {
+            "node": "Trabalho: consultas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trabalho: consultas": {
+      "main": [
+        [
+          {
+            "node": "Trabalho: listar emails por label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trabalho: listar emails por label": {
+      "main": [
+        [
+          {
+            "node": "Ler email_log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler email_log": {
+      "main": [
+        [
+          {
+            "node": "Ler email_rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler email_rules": {
+      "main": [
+        [
+          {
+            "node": "Decidir regras",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir regras": {
+      "main": [
+        [
+          {
+            "node": "Gravar regra",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
