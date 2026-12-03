@@ -11,10 +11,12 @@ ColumnLayout {
     property double vramTotalGb: 0
     property double vramUsedGb: 0
     property int gpuTemp: 0
+    // Nome vindo do campo "gpuName" do config.json
+    property string gpuNameOverride: ""
 
     Text {
         id: gpuName
-        text: "carregando..."
+        text: root.gpuNameOverride !== "" ? root.gpuNameOverride : "GPU"
         font.pixelSize: 10
         font.bold: true
         color: "#cad3f5"
@@ -23,18 +25,6 @@ ColumnLayout {
         elide: Text.ElideRight
     }
 
-    FileView {
-        id: amdGpuFile
-        // TO FIX
-        path: "/home/terabytes/.gpu_name"
-        blockLoading: true
-
-        onTextChanged: {
-            let rawText = amdGpuFile.text().trim()
-            
-                gpuName.text = rawText
-        }
-    }
     // GPU Usage + Temperature (dual graph)
     DualGraph {
         id: gpuDualGraph

@@ -28,6 +28,44 @@ PanelWindow {
     exclusiveZone: 200
     color: Qt.rgba(36/255, 39/255, 58/255, 0.7) // Catppuccin Macchiato Base color with transparency
 
+    // Módulos habilitados/desabilitados via ~/.config/quickshell-settings/config.json
+    // Formato: { "modules": { "pomodoro": false, "github": false, "time": false } }
+    // Módulos ausentes (ou arquivo inexistente/inválido) ficam habilitados.
+    // Opcional: "gpuName": "AMD Radeon RX 7800 XT" (nome da placa de vídeo)
+    // Nomes: cpu, gpu, memory, battery, disk, network, calendar, tasks, time,
+    //        pomodoro, github, notifications
+    property var moduleSettings: ({})
+    // Nome da placa de vídeo exibido no módulo gpu (campo "gpuName" do config.json).
+    // Vazio = exibe apenas "GPU".
+    property string gpuName: ""
+
+    function moduleEnabled(name) {
+        return rootPanel.moduleSettings[name] !== false
+    }
+
+    FileView {
+        id: userConfigFile
+        path: Quickshell.env("HOME") + "/.config/quickshell-settings/config.json"
+        blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                let cfg = JSON.parse(userConfigFile.text())
+                rootPanel.moduleSettings = (cfg && cfg.modules && typeof cfg.modules === "object") ? cfg.modules : {}
+                rootPanel.gpuName = (cfg && typeof cfg.gpuName === "string") ? cfg.gpuName.trim() : ""
+            } catch (e) {
+                console.warn("config.json inválido, usando padrão:", e.toString())
+                rootPanel.moduleSettings = {}
+                rootPanel.gpuName = ""
+            }
+        }
+        onLoadFailed: {
+            rootPanel.moduleSettings = {}
+            rootPanel.gpuName = ""
+        }
+    }
+
     Component.onCompleted: {
         checksensitiveDataProcess.running = true
     }
@@ -225,75 +263,110 @@ PanelWindow {
                 spacing: 5
 
                 // MONITORES DE SISTEMA
-                CpuMonitor {
+                Loader {
+                    active: rootPanel.moduleEnabled("cpu")
+                    visible: active
                     Layout.fillWidth: true
-                    graphHeight: Math.max(20, rootPanel.width * 0.2)
+                    sourceComponent: CpuMonitor {
+                        graphHeight: Math.max(20, rootPanel.width * 0.2)
+                    }
                 }
-                GpuMonitor {
+                Loader {
+                    active: rootPanel.moduleEnabled("gpu")
+                    visible: active
                     Layout.fillWidth: true
-                    graphHeight: Math.max(20, rootPanel.width * 0.2)
+                    sourceComponent: GpuMonitor {
+                        gpuNameOverride: rootPanel.gpuName
+                        graphHeight: Math.max(20, rootPanel.width * 0.2)
+                    }
                 }
-
-                MemoryMonitor {
+                Loader {
+                    active: rootPanel.moduleEnabled("memory")
+                    visible: active
                     Layout.fillWidth: true
-                    graphHeight: Math.max(20, rootPanel.width * 0.2)
+                    sourceComponent: MemoryMonitor {
+                        graphHeight: Math.max(20, rootPanel.width * 0.2)
+                    }
                 }
-
 
                 // BATTERY MONITORING
-                BatteryGraph {
-                    id: batteryGraph
+                Loader {
+                    active: rootPanel.moduleEnabled("battery")
+                    visible: active
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: (item && item.visible) ? Math.max(60, width * 0.3) : 0
+                    sourceComponent: BatteryGraph {}
                 }
 
                 // DISCO
-                DiskMonitor {
+                Loader {
+                    active: rootPanel.moduleEnabled("disk")
+                    visible: active
                     Layout.fillWidth: true
+                    sourceComponent: DiskMonitor {}
                 }
 
                 // REDE
-                NetworkMonitor {
+                Loader {
+                    active: rootPanel.moduleEnabled("network")
+                    visible: active
                     Layout.fillWidth: true
-                    graphHeight: Math.max(20, rootPanel.width * 0.2)
+                    sourceComponent: NetworkMonitor {
+                        graphHeight: Math.max(20, rootPanel.width * 0.2)
+                    }
                 }
 
                 // AGENDA
-                CalendarPanel {
-                    visible: !rootPanel.sensitiveData
-                    panelWidth: rootPanel.width
+                Loader {
+                    active: rootPanel.moduleEnabled("calendar")
+                    visible: active && !rootPanel.sensitiveData
                     Layout.fillWidth: true
+                    sourceComponent: CalendarPanel {
+                        panelWidth: rootPanel.width
+                    }
                 }
 
                 // TASKWARRIOR PANEL
-                TaskPanel {
-                    id: taskPanel
+                Loader {
+                    active: rootPanel.moduleEnabled("tasks")
+                    visible: active && !rootPanel.sensitiveData
                     Layout.fillWidth: true
-                    visible: !rootPanel.sensitiveData
+                    sourceComponent: TaskPanel {}
                 }
 
                 // TIME TRACKING PANEL
-                TimePanel {
-                    id: timePanel
+                Loader {
+                    active: rootPanel.moduleEnabled("time")
+                    visible: active && !rootPanel.sensitiveData
                     Layout.fillWidth: true
-                    visible: !rootPanel.sensitiveData
+                    sourceComponent: TimePanel {}
                 }
 
                 // POMODORO
-                PomodoroPanel {
-                    id: pomodoroPanel
+                Loader {
+                    active: rootPanel.moduleEnabled("pomodoro")
+                    visible: active
                     Layout.fillWidth: true
+                    sourceComponent: PomodoroPanel {}
                 }
 
                 // GITHUB
-                GitHubPanel {
-                    id: githubPanel
+                Loader {
+                    active: rootPanel.moduleEnabled("github")
+                    visible: active
                     Layout.fillWidth: true
+                    sourceComponent: GitHubPanel {}
                 }
 
                 // NOTIFICAÇÕES
-                NotificationPanel {
+                Loader {
+                    active: rootPanel.moduleEnabled("notifications")
+                    visible: active
                     Layout.fillWidth: true
-                    panelWidth: rootPanel.width
-                    sensitiveData: rootPanel.sensitiveData
+                    sourceComponent: NotificationPanel {
+                        panelWidth: rootPanel.width
+                        sensitiveData: rootPanel.sensitiveData
+                    }
                 }
             }
         }
