@@ -47,6 +47,23 @@
     ACTION=="add", SUBSYSTEM=="devcoredump", RUN+="${pkgs.systemd}/bin/systemctl start gpu-coredump-capture@%k.service"
   '';
 
+  # Wake-on-LAN (magic packet) na placa cabeada (Realtek r8169), para o n8n do OrangePi
+  # acordar a nobita da suspensao na RAM quando o Ollama estiver indisponivel.
+  # Requer na BIOS "Power On By PCI-E" ligado. Vale para S3 (suspend); a hibernacao
+  # (S4) nao e usada para isso, pois o LUKS pediria a senha antes de retomar.
+  # WakeOnLan e opcao do .link (udev), nao do .network; casa pelo MAC fisico.
+  # So o PRIMEIRO .link que casa e aplicado: este substitui o 99-default.link para
+  # esta placa, entao repete a politica de nomes dele. Sem isso a interface volta
+  # a se chamar eth0 em vez de enp6s0.
+  systemd.network.links."10-nobita-wol" = {
+    matchConfig.PermanentMACAddress = "cc:28:aa:85:23:a0";
+    linkConfig = {
+      WakeOnLan = "magic";
+      NamePolicy = "keep kernel database onboard slot path";
+      AlternativeNamesPolicy = "database onboard slot path mac";
+      MACAddressPolicy = "persistent";
+    };
+  };
   # Also disable wakeup on the USB controller (XHC0) to prevent any USB device from waking
   systemd.services.disable-usb-wakeup = {
     description = "Disable USB controller wakeup (XHC0)";
