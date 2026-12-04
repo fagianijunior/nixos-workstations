@@ -866,6 +866,96 @@
         },
         "options": {}
       }
+    },
+    {
+      "id": "17d1cdab-8e5a-4409-83a1-0725fe7f05df",
+      "name": "WoL: acordar nobita",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        700
+      ],
+      "notes": "Ollama indisponivel: envia magic packet para a nobita (MAC cc:28:aa:85:23:a0, broadcast 192.168.18.255). Funciona da suspensao na RAM; a janela do cron (07-19h) evita acordar a noite.",
+      "parameters": {
+        "jsCode": "// Why Code: o n8n nao tem no de Wake-on-LAN. Envia o magic packet (6x 0xFF + 16x MAC)\n// por UDP broadcast na LAN. Requer NODE_FUNCTION_ALLOW_BUILTIN=dgram e o n8n em network_mode: host.\nconst dgram = require('dgram');\nconst mac = 'cc:28:aa:85:23:a0'.split(':').map((h) => parseInt(h, 16));\nconst pkt = Buffer.concat([Buffer.alloc(6, 0xff), ...Array(16).fill(Buffer.from(mac))]);\nconst sock = dgram.createSocket('udp4');\nawait new Promise((res) => sock.bind(0, () => { sock.setBroadcast(true); res(); }));\nconst bytes = await new Promise((res, rej) => sock.send(pkt, 9, '192.168.18.255', (e, n) => (e ? rej(e) : res(n))));\nsock.close();\nreturn [{ json: { wol: true, bytes } }];"
+      }
+    },
+    {
+      "id": "7d4d9e15-d86c-4477-905c-dcca364ab869",
+      "name": "Aguardar nobita",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        540,
+        700
+      ],
+      "webhookId": "d2f75a7a-b577-4e06-bafb-8f107a59359e",
+      "notes": "Da tempo da nobita retomar da suspensao, subir a rede e o Ollama.",
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 60,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "2352f326-010b-453a-b543-07079f15015a",
+      "name": "Ollama: checar de novo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        760,
+        700
+      ],
+      "onError": "continueRegularOutput",
+      "notes": "Segunda checagem depois do WoL. Se ainda falhar, encerra sem erro.",
+      "parameters": {
+        "url": "http://nobita:11434/api/tags",
+        "options": {
+          "timeout": 5000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "a0458469-0f60-421d-a9fc-893120cacb6c",
+      "name": "Ollama disponivel apos WoL?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        980,
+        700
+      ],
+      "notes": "true = Ollama voltou; segue o fluxo. false = encerra sem erro.",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6f5e6895-39cc-46f5-8f5a-73f6aefb55d1",
+              "leftValue": "={{ $json.statusCode === 200 && (($json.body && $json.body.models) || []).some(m => m.name === 'gemma3:4b') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -1223,6 +1313,62 @@
       ]
     },
     "Ollama disponivel?": {
+      "main": [
+        [
+          {
+            "node": "Pessoal: buscar inbox",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Trabalho: buscar inbox",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WoL: acordar nobita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WoL: acordar nobita": {
+      "main": [
+        [
+          {
+            "node": "Aguardar nobita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar nobita": {
+      "main": [
+        [
+          {
+            "node": "Ollama: checar de novo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama: checar de novo": {
+      "main": [
+        [
+          {
+            "node": "Ollama disponivel apos WoL?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama disponivel apos WoL?": {
       "main": [
         [
           {
